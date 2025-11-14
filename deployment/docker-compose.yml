@@ -1,0 +1,50 @@
+services:
+  mariadb:
+    image: mariadb:11.3
+    container_name: mariadb
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./mariadb_data:/var/lib/mysql
+      - ./custom.cnf:/etc/mysql/conf.d/custom.cnf
+    ports:
+      - "127.0.0.1:36457:3306" # Change port if used.
+    networks:
+      - dev_network
+
+  api:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: laravel-api
+    restart: unless-stopped
+    depends_on:
+      - mariadb
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: mysql
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE}
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    env_file:
+      - ../.env
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - dev_network
+    volumes:
+      - ../storage/logs:/var/www/storage/logs
+      - ../storage/app:/var/www/storage/app
+
+networks:
+  dev_network:
+    external: true

@@ -1,0 +1,67 @@
+###
+GET http://127.0.0.1:8080/status
+Content-Type: application/json
+
+###
+GET http://127.0.0.1:8080/
+Content-Type: application/json
+
+###
+POST http://127.0.0.1:8080/api/v1/user/register
+Content-Type: application/json
+
+{
+    "name": "John Layda",
+    "email": "johnlayda92@gmail.com",
+    "password": "Chysev@123"
+}
+
+###
+POST http://127.0.0.1:8080/api/v1/user/login
+Content-Type: application/json
+
+{
+    "email": "johnlayda92@gmail.com",
+    "password": "Chysev@123"
+}
+
+###
+POST http://127.0.0.1:8080/api/v1/user/auth/sessionToken
+Content-Type: application/json
+Authorization: Bearer 
+
+###
+POST http://127.0.0.1:8080/api/v1/user/auth/logout
+Content-Type: application/json
+Authorization: Bearer 9|_app_token_cZPCpNs2MpS9uLk5UyiCT9jz7vnbqIKTXbRSeT706490efbb
+
+###
+POST http://127.0.0.1:8080/api/v1/admin/login
+Content-Type: application/json
+
+{
+    "email": "johnlayda92@gmail.com",
+    "password": "Chysev@123"
+}
+
+###
+POST http://127.0.0.1:8080/api/v1/admin/auth/register
+Content-Type: application/json
+Authorization: Bearer 
+
+{
+    "name": "Chysev",
+    "email": "chysev475@gmail.com",
+    "password": "Chysev@123"
+}
+
+###
+POST http://127.0.0.1:8080/api/v1/admin/auth/sessionToken
+Content-Type: application/json
+Authorization: Bearer 
+
+###
+POST http://127.0.0.1:8080/api/v1/admin/auth/logout
+Content-Type: application/json
+Authorization: Bearer 
+

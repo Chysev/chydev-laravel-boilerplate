@@ -1,0 +1,57 @@
+name: chydev_laravel_boilerplate
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, json
+
+      - name: Install Composer dependencies
+        run: composer install --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Copy environment file
+        run: cp .env.example .env
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Run Laravel tests
+        run: php artisan test
+
+      - name: Test Docker build
+        run: |
+          echo "🐳 Testing Docker build process..."
+          docker build -f deployment/Dockerfile -t laravel-test .
+          echo "✅ Docker build successful!"
+
+      - name: Test Docker Compose
+        run: |
+          echo "🧪 Testing Docker Compose setup..."
+          docker network create dev_network || echo "Network already exists"
+          cp .env.example .env
+          sed -i 's/DB_HOST=localhost/DB_HOST=mariadb/' .env
+          sed -i 's/DB_DATABASE=dev/DB_DATABASE=laravel_app/' .env
+          sed -i 's/DB_USERNAME=dev/DB_USERNAME=laravel_user/' .env
+          sed -i 's/DB_PASSWORD=/DB_PASSWORD=secure_password/' .env
+          docker compose -f deployment/docker-compose.yml config
+          echo "✅ Docker Compose configuration valid!"
+
+      - name: Cleanup
+        run: |
+          docker rmi laravel-test || echo "No image to remove"
+          docker network rm dev_network || echo "No network to remove"
